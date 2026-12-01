@@ -2,24 +2,18 @@
 
 **AI-Powered Public Grievance Root-Cause Intelligence & Repeat-Complaint Prevention**
 
-JanAwaaz is a prototype dashboard for exploring recurring public-service grievance patterns, identifying possible root causes, and suggesting preventive investigations.
-
-## Project files
-
-- `index.html` — dashboard structure
-- `style.css` — styling and responsive layout
-- `script.js` — sample cluster data, KPI calculations, filters, and interactive chart
+A responsive frontend prototype featuring:
+- Login and account registration (demo-only browser storage)
+- Citizen complaint registration form
+- Per-account complaint list in the same browser
+- Interactive sample grievance-cluster chart and filters
+- Possible root-cause hypotheses and preventive-action suggestions
 
 ## Run locally
+Open `index.html` in a modern browser. An internet connection is needed to load Google Fonts and Plotly chart library.
 
-Keep all three files in the same folder and open `index.html` in a modern browser. An internet connection is required to load the Plotly chart library from its CDN.
+## GitHub Pages deployment
+Upload `index.html`, `style.css`, `script.js`, and `README.md` to the root of your GitHub repository. In **Settings → Pages**, select **Deploy from a branch**, branch `main`, folder `/(root)`, and save.
 
-## Demo-data notice
-
-This prototype uses illustrative synthetic grievance data. It is not connected to CM Helpline 181 or any government database. Root-cause suggestions are hypotheses and require human verification.
-
-## GitHub Pages
-
-In the repository, open **Settings → Pages** and select **Deploy from a branch**, branch **main**, folder **/(root)**. Save the settings. The site should be published at:
-
-`https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/`
+## Important limitations
+This is a frontend-only demonstration. Demo accounts and complaints are saved in the browser's `localStorage`; passwords are not securely hashed and there is no server-side authentication, database, email verification, or government-system integration. Do not use real sensitive or personal data. Before any real deployment, implement a secure backend, password hashing, HTTPS, authorization, validation, audit logs, encryption, data-retention controls, abuse protection, and human review. The cluster dataset and insights are synthetic and illustrative.
