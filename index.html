@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>JanAwaaz | Public Grievance Intelligence</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Plotly Chart Library -->
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+    <!-- JavaScript -->
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <h1>JanAwaaz</h1>
+        <p>
+            AI-Powered Public Grievance Root-Cause Intelligence
+            & Repeat-Complaint Prevention
+        </p>
+    </header>
+
+    <main>
+
+        <!-- DEMO NOTICE -->
+        <div class="notice">
+            <b>DEMO DATA:</b>
+            This prototype uses illustrative synthetic grievance data.
+            It is not connected to CM Helpline 181 or any government database.
+            Root-cause suggestions require human verification.
+        </div>
+
+        <!-- FILTER SECTION -->
+        <section class="filters">
+
+            <div>
+                <label for="district">DISTRICT</label>
+                <select id="district">
+                    <option>All</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="department">DEPARTMENT</label>
+                <select id="department">
+                    <option>All</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="risk">RISK LEVEL</label>
+                <select id="risk">
+                    <option>All</option>
+                    <option>High</option>
+                    <option>Medium</option>
+                    <option>Watch</option>
+                </select>
+            </div>
+
+            <button id="reset" type="button">
+                Reset Filters
+            </button>
+
+        </section>
+
+        <!-- KPI SECTION -->
+        <section class="kpis">
+
+            <div class="kpi">
+                <span>COMPLAINTS IN VIEW</span>
+                <b id="total">—</b>
+                <small>Records in selected clusters</small>
+            </div>
+
+            <div class="kpi">
+                <span>ISSUE CLUSTERS</span>
+                <b id="count">—</b>
+                <small>Distinct service patterns</small>
+            </div>
+
+            <div class="kpi">
+                <span>HIGH-RISK CLUSTERS</span>
+                <b id="high">—</b>
+                <small>Prioritise for review</small>
+            </div>
+
+            <div class="kpi">
+                <span>REPEAT-INDICATOR RATE</span>
+                <b id="repeat">—</b>
+                <small>Repeat records / complaints</small>
+            </div>
+
+            <div class="kpi">
+                <span>REOPENED COMPLAINTS</span>
+                <b id="reopened">—</b>
+                <small>Records marked reopened</small>
+            </div>
+
+        </section>
+
+        <!-- CLUSTER CHART AND DETAILS -->
+        <section class="layout">
+
+            <div class="panel">
+
+                <h2>Problem Cluster Intelligence</h2>
+
+                <p class="hint">
+                    Bubble size represents reopened complaints.
+                    X-axis represents complaint volume.
+                    Y-axis represents repeat-indicator rate.
+                    Click any bubble to inspect the problem.
+                </p>
+
+                <div id="chart"></div>
+
+            </div>
+
+            <div class="panel">
+
+                <h2>Cluster Intelligence Details</h2>
+
+                <p class="hint">
+                    Evidence, possible root causes and recommended actions.
+                </p>
+
+                <div id="detail">
+                    Select a bubble or table row to see details.
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- CLUSTER TABLE -->
+        <section class="panel tablepanel">
+
+            <h2>Problem Cluster Register</h2>
+
+            <p class="hint">
+                Detailed overview of identified grievance patterns.
+                Select a row to investigate.
+            </p>
+
+            <div class="scroll">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Cluster ID</th>
+                            <th>Problem</th>
+                            <th>Location</th>
+                            <th>Department</th>
+                            <th>Complaints</th>
+                            <th>Repeat %</th>
+                            <th>Reopened</th>
+                            <th>Risk</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="rows">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
