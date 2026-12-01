@@ -1,341 +1,611 @@
 
-const district = document.getElementById("district");
-const department = document.getElementById("department");
-const risk = document.getElementById("risk");
-
-const total = document.getElementById("total");
-const count = document.getElementById("count");
-const high = document.getElementById("high");
-const repeat = document.getElementById("repeat");
-const reopened = document.getElementById("reopened");
-
-const rows = document.getElementById("rows");
-const detail = document.getElementById("detail");
-const chart = document.getElementById("chart");
-const reset = document.getElementById("reset");
-
-const data = [
-{
-id:"CL-01", problem:"Recurring water supply disruption",
-district:"Bhopal", ward:"Ward 12",
-department:"Water Department", category:"Water Supply",
-n:127, r:76, o:21, risk:"High", days:30,
-evidence:"127 reports in the sample cluster; 76 have a repeat indicator and 21 are marked reopened.",
-cause:"Possible pipeline damage, inadequate pumping capacity, or irregular supply scheduling.",
-action:"Inspect distribution pipeline and pump logs; compare supply timings with complaint dates; record field-verification results."
-},
-{
-id:"CL-02", problem:"Frequent electricity interruptions",
-district:"Bhopal", ward:"Ward 8",
-department:"Electricity Department", category:"Electricity",
-n:83, r:58, o:17, risk:"High", days:15,
-evidence:"High complaint volume from one ward, including repeated and reopened records.",
-cause:"Possible feeder, transformer loading, or local distribution fault.",
-action:"Review outage logs, transformer loading and voltage records; schedule a site inspection if supported by evidence."
-},
-{
-id:"CL-03", problem:"Garbage collection delays",
-district:"Indore", ward:"Ward 5",
-department:"Municipal Corporation", category:"Sanitation",
-n:64, r:39, o:9, risk:"Medium", days:30,
-evidence:"Repeated sanitation complaints associated with one ward.",
-cause:"Possible collection-route gaps, missed pickup schedules, or insufficient vehicle availability.",
-action:"Compare route completion logs with pickup schedules and vehicle availability."
-},
-{
-id:"CL-04", problem:"Damaged road and potholes",
-district:"Jabalpur", ward:"Ward 14",
-department:"Public Works Department", category:"Roads",
-n:52, r:31, o:8, risk:"Watch", days:45,
-evidence:"Multiple road-condition complaints linked to the same locality.",
-cause:"Possible incomplete repair work or recurring surface damage.",
-action:"Inspect the site and review prior work orders, repair dates and completion records."
-},
-{
-id:"CL-05", problem:"Delayed pension payments",
-district:"Gwalior", ward:"Ward 3",
-department:"Social Welfare Department", category:"Pension",
-n:47, r:28, o:12, risk:"Medium", days:30,
-evidence:"Repeated pension-delay reports and comparatively high reopened count.",
-cause:"Possible verification backlog, payment processing delay, or beneficiary-record mismatch.",
-action:"Audit anonymised application stages and payment status to locate the delay."
-},
-{
-id:"CL-06", problem:"Medicine availability at health centre",
-district:"Chhatarpur", ward:"Ward 7",
-department:"Health Department", category:"Healthcare",
-n:39, r:22, o:6, risk:"Watch", days:30,
-evidence:"Multiple medicine availability complaints from the same service area.",
-cause:"Possible stock replenishment or inventory reporting issue.",
-action:"Review stock registers, replenishment schedules and essential-medicine availability."
-},
-{
-id:"CL-07", problem:"Low water pressure",
-district:"Indore", ward:"Ward 13",
-department:"Water Department", category:"Water Supply",
-n:35, r:19, o:4, risk:"Watch", days:14,
-evidence:"Several reports of low pressure in a geographically related area.",
-cause:"Possible pressure imbalance, valve issue, or demand variation.",
-action:"Measure pressure at multiple points and inspect valves and distribution timings."
-},
-{
-id:"CL-08", problem:"Blocked drainage",
-district:"Bhopal", ward:"Ward 4",
-department:"Municipal Corporation", category:"Sanitation",
-n:31, r:17, o:5, risk:"Watch", days:21,
-evidence:"Reports describe recurring drainage issues in one ward.",
-cause:"Possible recurring blockage or insufficient drain maintenance.",
-action:"Inspect the drain segment and compare cleaning schedules with repeat reports."
-},
-{
-id:"CL-09", problem:"Incomplete road repair",
-district:"Chhatarpur", ward:"Ward 11",
-department:"Public Works Department", category:"Roads",
-n:24, r:10, o:3, risk:"Watch", days:45,
-evidence:"Smaller recurring set of complaints about the same road service.",
-cause:"Possible pending work order or repair completion gap.",
-action:"Verify work-order status and conduct a physical completion check."
-},
-{
-id:"CL-10", problem:"Doctor availability",
-district:"Gwalior", ward:"Ward 9",
-department:"Health Department", category:"Healthcare",
-n:19, r:8, o:2, risk:"Watch", days:30,
-evidence:"Repeated service-access complaints associated with one health-centre catchment.",
-cause:"Possible staffing, roster communication, or service-hour issue.",
-action:"Review duty rosters and facility attendance records through authorised processes."
-},
-{
-id:"CL-11", problem:"Voltage fluctuation",
-district:"Jabalpur", ward:"Ward 2",
-department:"Electricity Department", category:"Electricity",
-n:17, r:6, o:1, risk:"Watch", days:14,
-evidence:"A smaller cluster of similar voltage-related reports.",
-cause:"Possible local voltage regulation or distribution issue.",
-action:"Check voltage readings and distribution equipment before assigning a cause."
-},
-{
-id:"CL-12", problem:"Pension application pending",
-district:"Bhopal", ward:"Ward 16",
-department:"Social Welfare Department", category:"Pension",
-n:14, r:5, o:1, risk:"Watch", days:30,
-evidence:"Repeated reports about pension applications remaining pending.",
-cause:"Possible documentation or workflow-stage delay.",
-action:"Review anonymised application timestamps and communicate missing requirements clearly."
-}
+const clusters = [
+ {id:1,issue:"Irregular water supply",district:"Bhopal",department:"Water Supply",complaints:186,repeat:62,reopened:31,risk:"High",cause:"Possible supply-schedule gaps, ageing pipelines or local valve-management issues.",action:"Map low-pressure zones, publish ward-wise supply schedules and inspect the highest-repeat pipeline segments."},
+ {id:2,issue:"Frequent power interruptions",district:"Indore",department:"Electricity",complaints:154,repeat:48,reopened:22,risk:"High",cause:"Possible transformer overload, feeder faults or delayed fault isolation.",action:"Correlate outage locations with feeder assets and prioritise preventive transformer maintenance."},
+ {id:3,issue:"Garbage not collected",district:"Jabalpur",department:"Sanitation",complaints:142,repeat:55,reopened:27,risk:"High",cause:"Possible route coverage gaps, missed pickup windows or insufficient collection capacity.",action:"Review route completion logs, add missed-stop alerts and monitor repeat complaints by ward."},
+ {id:4,issue:"Damaged internal roads",district:"Gwalior",department:"Roads",complaints:128,repeat:43,reopened:18,risk:"Medium",cause:"Possible patchwork repairs, drainage damage or unclear maintenance ownership.",action:"Create a defect-to-work-order trail and inspect repaired road sections after the next rainfall."},
+ {id:5,issue:"Pension payment delay",district:"Chhatarpur",department:"Pension",complaints:117,repeat:39,reopened:14,risk:"Medium",cause:"Possible verification bottlenecks, bank-data mismatches or delayed approval cycles.",action:"Track application ageing by processing stage and provide clear exception reasons to applicants."},
+ {id:6,issue:"Blocked drainage",district:"Bhopal",department:"Sanitation",complaints:108,repeat:51,reopened:20,risk:"High",cause:"Possible recurring blockage at shared choke points or inadequate pre-monsoon desilting.",action:"Cluster reports by drain segment, schedule targeted desilting and verify completion with field evidence."},
+ {id:7,issue:"Streetlight not working",district:"Indore",department:"Electricity",complaints:96,repeat:34,reopened:11,risk:"Medium",cause:"Possible bulk lamp failure, wiring issues or slow replacement cycles.",action:"Identify streets with repeated faults and shift from individual replacement to section-level inspection."},
+ {id:8,issue:"Irregular medicine availability",district:"Jabalpur",department:"Healthcare",complaints:88,repeat:29,reopened:9,risk:"Low",cause:"Possible stock forecasting gaps or uneven distribution across facilities.",action:"Review stock-out frequency and set replenishment alerts for essential medicines."},
+ {id:9,issue:"Water leakage",district:"Gwalior",department:"Water Supply",complaints:83,repeat:41,reopened:13,risk:"Medium",cause:"Possible ageing connections or delayed leak isolation.",action:"Prioritise repeat leak locations for engineering inspection and permanent repair."},
+ {id:10,issue:"Roadside encroachment",district:"Chhatarpur",department:"Roads",complaints:71,repeat:22,reopened:5,risk:"Low",cause:"Possible recurring obstruction points and unclear follow-up after removal.",action:"Record repeat locations and coordinate periodic follow-up with the responsible local team."},
+ {id:11,issue:"Health centre service delay",district:"Bhopal",department:"Healthcare",complaints:64,repeat:26,reopened:7,risk:"Low",cause:"Possible peak-hour staffing mismatch or appointment-flow bottlenecks.",action:"Compare patient footfall with staffing schedules and test queue-management improvements."},
+ {id:12,issue:"Electricity billing dispute",district:"Chhatarpur",department:"Electricity",complaints:47,repeat:18,reopened:4,risk:"Low",cause:"Possible meter-reading corrections or delayed bill-adjustment communication.",action:"Review repeat correction requests and send clear status updates after meter verification."}
 ];
 
-const pct = c => 100 * c.r / c.n;
-const fmt = n => n.toLocaleString("en-IN");
+const $ = id => document.getElementById(id);
 
-const colors = {
-"Water Supply":"#2878b5",
-"Electricity":"#e09b32",
-"Sanitation":"#23936b",
-"Roads":"#8056ad",
-"Pension":"#c45c75",
-"Healthcare":"#4f8c9b"
-};
+const USERS_KEY = "jana awaaz_demo_users_v1".replace(" ","");
+const SESSION_KEY = "jana awaaz_demo_session_v1".replace(" ","");
+const COMPLAINTS_KEY = "jana awaaz_demo_complaints_v1".replace(" ","");
 
-function setup() {
-    [...new Set(data.map(x => x.district))]
-        .sort()
-        .forEach(x => district.add(new Option(x, x)));
+let authMode = "login";
+let activeCluster = null;
+let toastTimer;
 
-    [...new Set(data.map(x => x.department))]
-        .sort()
-        .forEach(x => department.add(new Option(x, x)));
+function readStore(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
 }
 
-function filtered() {
-    return data.filter(c =>
-        (district.value === "All" || c.district === district.value) &&
-        (department.value === "All" || c.department === department.value) &&
-        (risk.value === "All" || c.risk === risk.value)
-    );
+function writeStore(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
 }
 
-function details(c) {
-    detail.innerHTML = `
-        <h3>${c.id} · ${c.problem}</h3>
-
-        <p>
-            <span class="pill ${c.risk}">
-                ${c.risk} risk
-            </span>
-        </p>
-
-        <p>
-            <b>Location:</b> ${c.ward}, ${c.district}<br>
-            <b>Department:</b> ${c.department}<br>
-            <b>Observation window:</b> ${c.days} days
-        </p>
-
-        <p>
-            <b>Complaints:</b> ${c.n}
-            &nbsp;
-            <b>Repeat indicator:</b> ${pct(c).toFixed(1)}%
-            &nbsp;
-            <b>Reopened:</b> ${c.o}
-        </p>
-
-        <p>
-            <b>Evidence summary</b><br>
-            ${c.evidence}
-        </p>
-
-        <p>
-            <b>Possible root cause</b><br>
-            ${c.cause}
-        </p>
-
-        <p>
-            <b>Suggested preventive investigation</b><br>
-            ${c.action}
-        </p>
-
-        <p style="color:#8a5b08">
-            <b>Human verification required:</b>
-            This is an illustrative hypothesis, not a confirmed cause.
-        </p>
-    `;
+function currentUser() {
+  const email = localStorage.getItem(SESSION_KEY);
+  return readStore(USERS_KEY, []).find(u => u.email === email) || null;
 }
 
-function render() {
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
 
-    let a = filtered();
+function showToast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.add("show");
 
-    let n = a.reduce((s,c) => s+c.n, 0);
-    let r = a.reduce((s,c) => s+c.r, 0);
-    let o = a.reduce((s,c) => s+c.o, 0);
+  clearTimeout(toastTimer);
 
-    total.textContent = fmt(n);
-    count.textContent = a.length;
+  toastTimer = setTimeout(() => {
+    el.classList.remove("show");
+  }, 2800);
+}
 
-    high.textContent =
-        a.filter(c => c.risk === "High").length;
+function openModal(name) {
+  $(name + "-modal").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
 
-    repeat.textContent =
-        n ? (100*r/n).toFixed(1)+"%" : "0%";
+function closeModal(name) {
+  $(name + "-modal").classList.add("hidden");
+  document.body.style.overflow = "";
+}
 
-    reopened.textContent = fmt(o);
+// LOGIN AND REGISTRATION
 
-    rows.innerHTML = a.map(c => `
-        <tr data-id="${c.id}" style="cursor:pointer">
-            <td><b>${c.id}</b></td>
-            <td>${c.problem}</td>
-            <td>${c.district}, ${c.ward}</td>
-            <td>${c.department}</td>
-            <td>${c.n}</td>
-            <td>${pct(c).toFixed(1)}%</td>
-            <td>${c.o}</td>
-            <td>
-                <span class="pill ${c.risk}">
-                    ${c.risk}
-                </span>
-            </td>
-        </tr>
-    `).join("");
+function setAuthMode(mode) {
+  authMode = mode;
 
-    rows.querySelectorAll("tr").forEach(tr => {
-        tr.onclick = () =>
-            details(a.find(c => c.id === tr.dataset.id));
-    });
+  $("tab-login").classList.toggle("active", mode === "login");
+  $("tab-register").classList.toggle("active", mode === "register");
 
-    const cats = [...new Set(a.map(c => c.category))];
+  $("name-field").classList.toggle("hidden", mode === "login");
 
-    const traces = cats.map(cat => {
+  $("auth-title").textContent =
+    mode === "login" ? "Welcome back" : "Create your account";
 
-        let z = a.filter(c => c.category === cat);
+  $("auth-subtitle").textContent =
+    mode === "login"
+      ? "Login to manage your complaints."
+      : "Register to submit and track grievances.";
 
-        return {
-            type: "scatter",
-            mode: "markers+text",
-            name: cat,
+  $("auth-submit").textContent =
+    mode === "login" ? "Login" : "Create account";
 
-            x: z.map(c => c.n),
-            y: z.map(pct),
+  $("auth-password").autocomplete =
+    mode === "login" ? "current-password" : "new-password";
 
-            text: z.map(c => c.id),
-            textposition: "top center",
+  $("auth-error").textContent = "";
+}
 
-            customdata: z.map(c => c.id),
+function openAuth(mode = "login") {
+  setAuthMode(mode);
+  openModal("auth");
+}
 
-            marker: {
-                size: z.map(c => Math.max(14, Math.sqrt(c.o+1)*9)),
-                color: colors[cat],
-                opacity: 0.85,
-                line: {
-                    color: "#fff",
-                    width: 1.5
-                }
-            },
+function updateHeader() {
+  const user = currentUser();
 
-            hovertemplate:
-                "<b>%{customdata}</b><br>" +
-                "Complaints: %{x}<br>" +
-                "Repeat rate: %{y:.1f}%" +
-                "<extra>" + cat + "</extra>"
-        };
-    });
+  $("login-open").classList.toggle("hidden", !!user);
+  $("register-open").classList.toggle("hidden", !!user);
+  $("logout-btn").classList.toggle("hidden", !user);
+  $("user-greeting").classList.toggle("hidden", !user);
 
-    Plotly.newPlot(
-        "chart",
-        traces,
-        {
-            margin: {l:55, r:15, t:10, b:55},
-            paper_bgcolor: "#fff",
-            plot_bgcolor: "#fff",
+  $("user-greeting").textContent =
+    user ? `Hi, ${user.name.split(" ")[0]}` : "";
 
-            xaxis: {
-                title: "Complaint volume",
-                gridcolor: "#edf1f6"
-            },
+  renderMyComplaints();
+}
 
-            yaxis: {
-                title: "Repeat-indicator rate (%)",
-                range: [0,100],
-                gridcolor: "#edf1f6"
-            },
+function authSubmit(event) {
+  event.preventDefault();
 
-            legend: {
-                orientation: "h",
-                y: -0.25
-            },
+  const name = $("auth-name").value.trim();
+  const email = $("auth-email").value.trim().toLowerCase();
+  const password = $("auth-password").value;
 
-            font: {
-                family: "Arial",
-                color: "#34445b"
-            }
+  const users = readStore(USERS_KEY, []);
 
-        },
-        {responsive:true}
-    );
+  $("auth-error").textContent = "";
 
-    chart.on("plotly_click", ev => {
-        let id = ev.points[0].customdata;
-        details(a.find(c => c.id === id));
-    });
+  if (authMode === "register") {
 
-    if (a.length) {
-        details(a[0]);
-    } else {
-        detail.textContent = "No clusters match these filters.";
+    if (name.length < 2) {
+      $("auth-error").textContent = "Please enter your full name.";
+      return;
     }
+
+    if (password.length < 6) {
+      $("auth-error").textContent =
+        "Password must be at least 6 characters.";
+      return;
+    }
+
+    if (users.some(u => u.email === email)) {
+      $("auth-error").textContent =
+        "An account with this email already exists. Please login.";
+      return;
+    }
+
+    users.push({ name, email, password });
+
+    writeStore(USERS_KEY, users);
+
+  } else {
+
+    const user = users.find(
+      u => u.email === email && u.password === password
+    );
+
+    if (!user) {
+      $("auth-error").textContent =
+        "Email or password is incorrect. Try registering first.";
+      return;
+    }
+  }
+
+  localStorage.setItem(SESSION_KEY, email);
+
+  $("auth-form").reset();
+
+  closeModal("auth");
+  updateHeader();
+
+  showToast(
+    authMode === "register"
+      ? "Account created. You are now logged in."
+      : "Login successful."
+  );
 }
 
-setup();
+// COMPLAINT REGISTRATION
 
-["district", "department", "risk"].forEach(id => {
-    document.getElementById(id)
-        .addEventListener("change", render);
-});
+function openComplaint() {
+  if (!currentUser()) {
+    openAuth("login");
+    showToast("Please login or register before submitting a complaint.");
+    return;
+  }
 
-reset.onclick = () => {
-    district.value = "All";
-    department.value = "All";
-    risk.value = "All";
-    render();
-};
+  $("complaint-form").reset();
+  $("complaint-error").textContent = "";
 
-render();
+  openModal("complaint");
+}
+
+function submitComplaint(event) {
+  event.preventDefault();
+
+  const user = currentUser();
+
+  if (!user) {
+    closeModal("complaint");
+    openAuth("login");
+    return;
+  }
+
+  const items = readStore(COMPLAINTS_KEY, []);
+
+  const id = "JA-" + Date.now().toString().slice(-8);
+
+  items.unshift({
+    id,
+    user: user.email,
+    subject: $("complaint-subject").value.trim(),
+    department: $("complaint-department").value,
+    district: $("complaint-district").value,
+    area: $("complaint-area").value.trim(),
+    description: $("complaint-description").value.trim(),
+    status: "Submitted",
+    date: new Date().toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    })
+  });
+
+  writeStore(COMPLAINTS_KEY, items);
+
+  closeModal("complaint");
+
+  renderMyComplaints();
+
+  showToast(`Complaint submitted. Demo reference: ${id}`);
+}
+
+// MY COMPLAINTS
+
+function renderMyComplaints() {
+  const user = currentUser();
+  const target = $("my-complaints-content");
+
+  if (!user) {
+    target.innerHTML = `
+      <div class="signed-out-state">
+        <span class="empty-icon">♙</span>
+        <h3>Login to access your complaints</h3>
+        <p>Create an account or sign in to register and view your submissions.</p>
+        <button id="complaints-login" class="btn btn-primary">
+          Login / Register
+        </button>
+      </div>
+    `;
+
+    $("complaints-login").addEventListener(
+      "click",
+      () => openAuth("login")
+    );
+
+    return;
+  }
+
+  const items = readStore(COMPLAINTS_KEY, [])
+    .filter(c => c.user === user.email);
+
+  if (!items.length) {
+    target.innerHTML = `
+      <div class="signed-out-state">
+        <span class="empty-icon">✎</span>
+        <h3>No complaints submitted yet</h3>
+        <p>Use the Register complaint button to submit your first grievance.</p>
+        <button id="first-complaint" class="btn btn-primary">
+          ＋ Register complaint
+        </button>
+      </div>
+    `;
+
+    $("first-complaint").addEventListener("click", openComplaint);
+
+    return;
+  }
+
+  target.innerHTML = `
+    <div class="complaint-list">
+      ${items.map(c => `
+        <div class="complaint-row">
+          <div>
+            <strong>${escapeHTML(c.subject)}</strong>
+            <small>${escapeHTML(c.id)} · ${escapeHTML(c.date)}</small>
+          </div>
+
+          <div>
+            ${escapeHTML(c.department)}
+            <small>
+              ${escapeHTML(c.district)} · ${escapeHTML(c.area)}
+            </small>
+          </div>
+
+          <span class="status">${escapeHTML(c.status)}</span>
+          <small>Received</small>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+// CLUSTER DASHBOARD
+
+function riskClass(risk) {
+  return risk === "High"
+    ? "risk-high"
+    : risk === "Medium"
+      ? "risk-medium"
+      : "risk-low";
+}
+
+function filteredClusters() {
+  const district = $("district-filter").value;
+  const department = $("department-filter").value;
+  const risk = $("risk-filter").value;
+
+  return clusters.filter(c =>
+    (district === "All" || c.district === district) &&
+    (department === "All" || c.department === department) &&
+    (risk === "All" || c.risk === risk)
+  );
+}
+
+function populateFilters() {
+  [...new Set(clusters.map(c => c.district))]
+    .sort()
+    .forEach(v => $("district-filter").add(new Option(v, v)));
+
+  [...new Set(clusters.map(c => c.department))]
+    .sort()
+    .forEach(v => $("department-filter").add(new Option(v, v)));
+}
+
+function showCluster(id) {
+  const c = clusters.find(x => x.id === Number(id));
+
+  if (!c) return;
+
+  activeCluster = c.id;
+
+  $("detail-hint").textContent =
+    `${c.district} · ${c.department}`;
+
+  $("cluster-detail").innerHTML = `
+    <div class="detail-content">
+
+      <h4 class="detail-title">
+        ${escapeHTML(c.issue)}
+      </h4>
+
+      <div class="detail-meta">
+        <span class="meta-chip">${escapeHTML(c.district)}</span>
+        <span class="meta-chip">${escapeHTML(c.department)}</span>
+        <span class="meta-chip ${riskClass(c.risk)}">
+          ${c.risk} risk
+        </span>
+      </div>
+
+      <div class="detail-block">
+        <label>Observed pattern</label>
+        <p>
+          ${c.complaints} sample complaints ·
+          ${c.repeat}% repeat indicator ·
+          ${c.reopened} reopened
+        </p>
+      </div>
+
+      <div class="detail-block">
+        <label>Possible root cause · hypothesis only</label>
+        <p>${escapeHTML(c.cause)}</p>
+      </div>
+
+      <div class="detail-block">
+        <label>Suggested preventive action</label>
+        <p>${escapeHTML(c.action)}</p>
+      </div>
+
+      <p class="form-note">
+        This is an illustrative hypothesis, not an official finding.
+        Validate with department records and human review.
+      </p>
+
+    </div>
+  `;
+}
+
+function renderClusters() {
+  const data = filteredClusters();
+
+  $("cluster-count").textContent = `${data.length} clusters`;
+
+  $("cluster-table").innerHTML = data.map(c => `
+    <tr data-id="${c.id}">
+      <td>${escapeHTML(c.issue)}</td>
+      <td>${c.district}</td>
+      <td>${escapeHTML(c.department)}</td>
+      <td>${c.complaints}</td>
+      <td>${c.repeat}%</td>
+      <td>
+        <span class="risk-pill ${riskClass(c.risk)}">
+          ${c.risk}
+        </span>
+      </td>
+    </tr>
+  `).join("") || `
+    <tr>
+      <td colspan="6">No clusters match these filters.</td>
+    </tr>
+  `;
+
+  $("cluster-table")
+    .querySelectorAll("tr[data-id]")
+    .forEach(row => {
+      row.addEventListener("click", () => showCluster(row.dataset.id));
+    });
+
+  $("kpi-complaints").textContent =
+    data.reduce((s, c) => s + c.complaints, 0).toLocaleString("en-IN");
+
+  $("kpi-clusters").textContent = data.length;
+
+  $("kpi-risk").textContent =
+    data.filter(c => c.risk === "High").length;
+
+  $("kpi-repeat").textContent =
+    (data.length
+      ? Math.round(data.reduce((s, c) => s + c.repeat, 0) / data.length)
+      : 0) + "%";
+
+  if (activeCluster && !data.some(c => c.id === activeCluster)) {
+    $("cluster-detail").textContent =
+      "Select a cluster to view its details.";
+
+    activeCluster = null;
+  }
+
+  if (window.Plotly) {
+    Plotly.react(
+      "cluster-chart",
+      [{
+        x: data.map(c => c.complaints),
+        y: data.map(c => c.repeat),
+        text: data.map(c => c.issue),
+        customdata: data.map(c => c.id),
+        mode: "markers",
+        type: "scatter",
+        marker: {
+          size: data.map(c => Math.max(13, c.reopened * 1.25)),
+          sizemode: "diameter",
+          opacity: 0.78,
+          color: data.map(c =>
+            c.risk === "High"
+              ? "#e28a55"
+              : c.risk === "Medium"
+                ? "#7d78df"
+                : "#55b995"
+          ),
+          line: {
+            color: "#fff",
+            width: 2
+          }
+        },
+        hovertemplate:
+          "<b>%{text}</b><br>" +
+          "Complaints: %{x}<br>" +
+          "Repeat rate: %{y}%<extra></extra>"
+      }],
+      {
+        margin: { l: 48, r: 15, t: 12, b: 45 },
+        paper_bgcolor: "rgba(0,0,0,0)",
+        plot_bgcolor: "rgba(0,0,0,0)",
+        font: {
+          family: "DM Sans",
+          size: 10,
+          color: "#778197"
+        },
+        xaxis: {
+          title: "Complaint volume",
+          gridcolor: "#eff0f5",
+          zeroline: false
+        },
+        yaxis: {
+          title: "Repeat indicator (%)",
+          gridcolor: "#eff0f5",
+          ticksuffix: "%",
+          range: [0, 75]
+        },
+        showlegend: false,
+        hoverlabel: {
+          bgcolor: "#202942",
+          font: { color: "#fff" }
+        },
+        autosize: true
+      },
+      {
+        responsive: true,
+        displayModeBar: false
+      }
+    );
+
+    $("cluster-chart").on("plotly_click", ev => {
+      if (ev.points?.[0]) {
+        showCluster(ev.points[0].customdata);
+      }
+    });
+
+  } else {
+    $("cluster-chart").innerHTML =
+      "<p>Chart library could not load. Please check your internet connection.</p>";
+  }
+}
+
+// INITIALIZATION
+
+function init() {
+  populateFilters();
+  renderClusters();
+  updateHeader();
+
+  [
+    "district-filter",
+    "department-filter",
+    "risk-filter"
+  ].forEach(id => {
+    $(id).addEventListener("change", renderClusters);
+  });
+
+  $("reset-filters").addEventListener("click", () => {
+    [
+      "district-filter",
+      "department-filter",
+      "risk-filter"
+    ].forEach(id => {
+      $(id).value = "All";
+    });
+
+    renderClusters();
+  });
+
+  $("login-open").addEventListener(
+    "click",
+    () => openAuth("login")
+  );
+
+  $("register-open").addEventListener(
+    "click",
+    () => openAuth("register")
+  );
+
+  $("hero-complaint").addEventListener(
+    "click",
+    openComplaint
+  );
+
+  $("complaint-open").addEventListener(
+    "click",
+    openComplaint
+  );
+
+  $("logout-btn").addEventListener("click", () => {
+    localStorage.removeItem(SESSION_KEY);
+    updateHeader();
+    showToast("You have been logged out.");
+  });
+
+  $("tab-login").addEventListener(
+    "click",
+    () => setAuthMode("login")
+  );
+
+  $("tab-register").addEventListener(
+    "click",
+    () => setAuthMode("register")
+  );
+
+  $("auth-form").addEventListener(
+    "submit",
+    authSubmit
+  );
+
+  $("complaint-form").addEventListener(
+    "submit",
+    submitComplaint
+  );
+
+  document.querySelectorAll("[data-close]").forEach(el => {
+    el.addEventListener("click", () => {
+      closeModal(el.dataset.close);
+    });
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      closeModal("auth");
+      closeModal("complaint");
+    }
+  });
+
+  $("complaints-login").addEventListener(
+    "click",
+    () => openAuth("login")
+  );
+}
+
+document.addEventListener("DOMContentLoaded", init);
